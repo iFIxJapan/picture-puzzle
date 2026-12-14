@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Puzzle">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <style>
 body {
   font-family: Arial, sans-serif;
@@ -17,7 +18,9 @@ body {
   background: #f1f5f9;
   padding: 20px;
 }
+
 h1 { color: #2563eb; }
+
 #board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -29,6 +32,7 @@ h1 { color: #2563eb; }
   padding: 3px;
   box-sizing: border-box;
 }
+
 .tile {
   border: none;
   background-repeat: no-repeat;
@@ -36,19 +40,23 @@ h1 { color: #2563eb; }
   position: relative;
   cursor: pointer;
 }
-.tile span {
-  position: absolute;
-  bottom: 4px;
-  right: 5px;
-  background: #0009;
-  color: white;
-  padding: 3px 6px;
+
+.empty {
+  background: #333 !important;
 }
-.empty { background: #333 !important; }
-button, input { padding: 10px; margin: 5px; }
-#message { font-weight: bold; color: green; }
+
+button, input {
+  padding: 10px;
+  margin: 5px;
+}
+
+#message {
+  font-weight: bold;
+  color: green;
+}
 </style>
 </head>
+
 <body>
 
 <h1>🧩 My Picture Puzzle</h1>
@@ -59,7 +67,9 @@ button, input { padding: 10px; margin: 5px; }
 <button onclick="restart()">↻ Restart</button>
 
 <p>Moves: <span id="moves">0</span></p>
+
 <div id="board"></div>
+
 <p id="message">Upload a picture to begin!</p>
 
 <script>
@@ -74,11 +84,14 @@ document.getElementById("upload").onchange = function(e) {
   if (!file) return;
 
   const reader = new FileReader();
+
   reader.onload = function(event) {
     const img = new Image();
+
     img.onload = function() {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 600;
+
       const ctx = canvas.getContext("2d");
       const side = Math.min(img.width, img.height);
 
@@ -90,12 +103,16 @@ document.getElementById("upload").onchange = function(e) {
       );
 
       image = canvas.toDataURL("image/jpeg", 0.9);
+
       restart();
+
       document.getElementById("message").textContent =
         "Picture loaded! Press Shuffle to play.";
     };
+
     img.src = event.target.result;
   };
+
   reader.readAsDataURL(file);
 };
 
@@ -111,12 +128,9 @@ function render() {
       tile.disabled = true;
     } else {
       tile.style.backgroundImage = `url("${image}")`;
+
       tile.style.backgroundPosition =
         `${(n % 3)*50}% ${Math.floor(n/3)*50}%`;
-
-      const label = document.createElement("span");
-      label.textContent = n + 1;
-      tile.appendChild(label);
 
       tile.onclick = () => move(i);
     }
@@ -137,6 +151,7 @@ function move(i) {
   if (!adjacent) return;
 
   [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
+
   moves++;
   render();
 
@@ -154,6 +169,7 @@ function shuffle() {
 
   for (let i = 0; i < 200; i++) {
     const empty = tiles.indexOf(8);
+
     const options = tiles
       .map((n,i) => i)
       .filter(i =>
@@ -162,20 +178,25 @@ function shuffle() {
       );
 
     const next = options[Math.floor(Math.random()*options.length)];
+
     [tiles[empty], tiles[next]] = [tiles[next], tiles[empty]];
   }
 
   moves = 0;
+
   document.getElementById("message").textContent =
     "Arrange the pieces to complete your picture!";
+
   render();
 }
 
 function restart() {
   tiles = [0,1,2,3,4,5,6,7,8];
   moves = 0;
+
   document.getElementById("message").textContent =
     "Picture restored. Press Shuffle to play!";
+
   render();
 }
 
@@ -190,5 +211,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
 </body>
 </html>
