@@ -26,6 +26,26 @@ h1 {
   color: #2563eb;
 }
 
+/* iFixJapan shaking animation */
+
+.shake-text {
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  color: #2563eb;
+  margin: 10px auto 20px;
+  animation: shake 0.3s infinite;
+  display: block;
+}
+
+@keyframes shake {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(1px, 0); }
+  50%  { transform: translate(-1px, 1px); }
+  75%  { transform: translate(1px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+
 /* Puzzle board */
 
 #board {
@@ -93,6 +113,12 @@ button, input {
 <body>
 
 <h1>🧩 My Picture Puzzle</h1>
+
+<!-- iFixJapan animated text -->
+
+<div class="shake-text">
+  !! iFixJapan !!
+</div>
 
 <input type="file" id="upload" accept="image/*">
 
