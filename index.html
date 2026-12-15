@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Picture Puzzle</title>
+
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2563eb">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,17 +20,19 @@ body {
   padding: 20px;
 }
 
-h1 { color: #2563eb; }
+h1 {
+  color: #2563eb;
+}
 
 #board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
+  gap: 1.2px;
   width: min(90vw, 390px);
   aspect-ratio: 1;
   margin: 20px auto;
   background: #333;
-  padding: 3px;
+  padding: 1.2px;
   box-sizing: border-box;
 }
 
@@ -63,6 +66,7 @@ button, input {
 
 <input type="file" id="upload" accept="image/*">
 <br>
+
 <button onclick="shuffle()">🔀 Shuffle</button>
 <button onclick="restart()">↻ Restart</button>
 
