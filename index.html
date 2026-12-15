@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>My Picture Puzzle</title>
 
 <link rel="manifest" href="./manifest.json">
@@ -13,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
+
 body {
   font-family: Arial, sans-serif;
   text-align: center;
@@ -24,29 +26,56 @@ h1 {
   color: #2563eb;
 }
 
+/* Puzzle board */
+
 #board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+
   gap: 1.2px;
+
   width: min(90vw, 390px);
   aspect-ratio: 1;
+
   margin: 20px auto;
+
   background: #333;
   padding: 1.2px;
+
   box-sizing: border-box;
 }
 
+/* Puzzle pieces */
+
 .tile {
   border: none;
+  padding: 0;
+  margin: 0;
+
+  width: 100%;
+  height: 100%;
+
+  box-sizing: border-box;
+
+  appearance: none;
+  -webkit-appearance: none;
+
   background-repeat: no-repeat;
   background-size: 300% 300%;
+
   position: relative;
   cursor: pointer;
 }
 
+/* Empty puzzle space */
+
 .empty {
   background: #333 !important;
+  cursor: default;
 }
+
+/* General buttons and upload */
 
 button, input {
   padding: 10px;
@@ -57,6 +86,7 @@ button, input {
   font-weight: bold;
   color: green;
 }
+
 </style>
 </head>
 
@@ -65,6 +95,7 @@ button, input {
 <h1>🧩 My Picture Puzzle</h1>
 
 <input type="file" id="upload" accept="image/*">
+
 <br>
 
 <button onclick="shuffle()">🔀 Shuffle</button>
@@ -77,33 +108,49 @@ button, input {
 <p id="message">Upload a picture to begin!</p>
 
 <script>
+
 let image = "";
+
 let tiles = [0,1,2,3,4,5,6,7,8];
+
 let moves = 0;
 
 const board = document.getElementById("board");
 
+/* Upload picture */
+
 document.getElementById("upload").onchange = function(e) {
+
   const file = e.target.files[0];
+
   if (!file) return;
 
   const reader = new FileReader();
 
   reader.onload = function(event) {
+
     const img = new Image();
 
     img.onload = function() {
+
       const canvas = document.createElement("canvas");
+
       canvas.width = canvas.height = 600;
 
       const ctx = canvas.getContext("2d");
+
       const side = Math.min(img.width, img.height);
 
       ctx.drawImage(
         img,
         (img.width-side)/2,
         (img.height-side)/2,
-        side, side, 0, 0, 600, 600
+        side,
+        side,
+        0,
+        0,
+        600,
+        600
       );
 
       image = canvas.toDataURL("image/jpeg", 0.9);
@@ -112,40 +159,58 @@ document.getElementById("upload").onchange = function(e) {
 
       document.getElementById("message").textContent =
         "Picture loaded! Press Shuffle to play.";
+
     };
 
     img.src = event.target.result;
+
   };
 
   reader.readAsDataURL(file);
+
 };
 
+/* Display puzzle */
+
 function render() {
+
   board.innerHTML = "";
 
   tiles.forEach((n, i) => {
+
     const tile = document.createElement("button");
+
     tile.className = "tile";
 
     if (n === 8) {
+
       tile.classList.add("empty");
+
       tile.disabled = true;
+
     } else {
+
       tile.style.backgroundImage = `url("${image}")`;
 
       tile.style.backgroundPosition =
         `${(n % 3)*50}% ${Math.floor(n/3)*50}%`;
 
       tile.onclick = () => move(i);
+
     }
 
     board.appendChild(tile);
+
   });
 
   document.getElementById("moves").textContent = moves;
+
 }
 
+/* Move puzzle pieces */
+
 function move(i) {
+
   const empty = tiles.indexOf(8);
 
   const adjacent =
@@ -157,21 +222,32 @@ function move(i) {
   [tiles[i], tiles[empty]] = [tiles[empty], tiles[i]];
 
   moves++;
+
   render();
 
   if (tiles.every((n,i) => n === i)) {
+
     document.getElementById("message").textContent =
       "🎉 Congratulations! Puzzle completed!";
+
   }
+
 }
 
+/* Shuffle puzzle */
+
 function shuffle() {
+
   if (!image) {
+
     alert("Please upload a picture first!");
+
     return;
+
   }
 
   for (let i = 0; i < 200; i++) {
+
     const empty = tiles.indexOf(8);
 
     const options = tiles
@@ -184,6 +260,7 @@ function shuffle() {
     const next = options[Math.floor(Math.random()*options.length)];
 
     [tiles[empty], tiles[next]] = [tiles[next], tiles[empty]];
+
   }
 
   moves = 0;
@@ -192,28 +269,44 @@ function shuffle() {
     "Arrange the pieces to complete your picture!";
 
   render();
+
 }
 
+/* Restart puzzle */
+
 function restart() {
+
   tiles = [0,1,2,3,4,5,6,7,8];
+
   moves = 0;
 
   document.getElementById("message").textContent =
     "Picture restored. Press Shuffle to play!";
 
   render();
+
 }
+
+/* Initial display */
 
 render();
 
-// Register offline service worker
+/* Offline support */
+
 if ("serviceWorker" in navigator) {
+
   window.addEventListener("load", () => {
+
     navigator.serviceWorker.register("./service-worker.js")
+
       .then(() => console.log("Offline mode ready"))
+
       .catch(error => console.error("Service Worker error:", error));
+
   });
+
 }
+
 </script>
 
 </body>
